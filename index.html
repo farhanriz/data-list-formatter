@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Format a line-separated list locally in your browser.">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>Data List Formatter</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="assets/js/formatter.js" defer></script>
+    <script src="assets/js/app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <button class="theme" id="theme" type="button" role="switch" aria-checked="false" aria-label="Switch to dark mode" title="Toggle color theme">
+          <span class="theme-track"><span class="theme-knob" id="themeIcon" aria-hidden="true">☾</span></span>
+        </button>
+        <p class="eyebrow">Quick formatting tool</p>
+        <h1>Data List Formatter</h1>
+        <p class="intro">Paste one value per line and get a clean list in one click. Your data never leaves this browser.</p>
+      </header>
+
+      <section class="app" aria-label="Data list formatter">
+        <div class="section">
+          <div class="row">
+            <label for="input">Paste values</label>
+            <span class="hint">One value per line</span>
+          </div>
+          <textarea id="input" spellcheck="false" placeholder="ORDD-833103&#10;ORDD-867097&#10;ORDD-893481"></textarea>
+        </div>
+
+        <div class="controls">
+          <fieldset>
+            <legend class="field-label">Data type</legend>
+            <div class="seg">
+              <input type="radio" id="text" name="type" value="text" checked>
+              <label for="text">Text</label>
+              <input type="radio" id="integer" name="type" value="integer">
+              <label for="integer">Integer</label>
+            </div>
+          </fieldset>
+          <div>
+            <label for="delimiter">Delimiter</label>
+            <input id="delimiter" type="text" value="," maxlength="12">
+          </div>
+          <div class="checks">
+            <label class="check"><input id="dedupe" type="checkbox"> Remove duplicates</label>
+            <label class="check"><input id="sort" type="checkbox"> Sort values</label>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="result-head">
+            <label for="output">Result</label>
+            <span id="count" class="count" aria-live="polite">0 values</span>
+          </div>
+          <textarea id="output" readonly spellcheck="false" placeholder="Your formatted list will appear here"></textarea>
+          <div class="actions">
+            <span id="status" class="status" role="status" aria-live="polite"></span>
+            <div class="buttons">
+              <button id="clear" type="button">Clear</button>
+              <button id="copy" class="primary" type="button" disabled>Copy result</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="notice">Formatting text is not a substitute for parameterized database queries.</p>
+      <footer>
+        Created by <a href="https://farhanriz.github.io" target="_blank" rel="noopener noreferrer">@farhanriz</a>
+        · Your data stays in your browser.
+      </footer>
+    </main>
+  </body>
+</html>
