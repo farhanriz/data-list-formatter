@@ -8,6 +8,21 @@ test("formats and escapes text values", () => {
   assert.equal(transform("alpha\nO'Brien", { type: "text", delimiter: "," }).result, "'alpha', 'O''Brien'");
 });
 
+test("supports a custom text wrapper", () => {
+  const output = transform('alpha\nHe said "hello"', { type: "text", delimiter: ",", textWrapper: '"' });
+  assert.equal(output.result, '"alpha", "He said ""hello"""');
+});
+
+test("reverses formatted text into one value per line", () => {
+  const output = require("../assets/js/formatter.js").reverse("'alpha', 'O''Brien'", { type: "text", delimiter: "," });
+  assert.deepEqual(output, { input: "alpha\nO'Brien", count: 2 });
+});
+
+test("reverses values with a custom text wrapper", () => {
+  const output = require("../assets/js/formatter.js").reverse('"alpha", "He said ""hello"""', { type: "text", delimiter: ",", textWrapper: '"' });
+  assert.deepEqual(output, { input: 'alpha\nHe said "hello"', count: 2 });
+});
+
 test("removes blanks and duplicates", () => {
   const output = transform("a\n\na\nb", { type: "text", delimiter: "|", deduplicate: true });
   assert.deepEqual(output, { result: "'a'| 'b'", count: 2, invalidValues: [] });

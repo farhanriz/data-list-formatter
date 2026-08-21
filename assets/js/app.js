@@ -6,12 +6,14 @@
   const select = (selector) => document.querySelector(selector);
   const selectAll = (selector) => [...document.querySelectorAll(selector)];
   const elements = {
-    input: select("#input"), output: select("#output"), delimiter: select("#delimiter"),
+    input: select("#input"), output: select("#output"), delimiter: select("#delimiter"), textWrapper: select("#text-wrapper"),
     dedupe: select("#dedupe"), sort: select("#sort"), count: select("#count"),
-    status: select("#status"), copy: select("#copy"), clear: select("#clear"),
+    status: select("#status"), copy: select("#copy"), reverse: select("#reverse"), clear: select("#clear"),
+    inputLabel: select('label[for="input"]'), outputLabel: select('label[for="output"]'),
     theme: select("#theme"), themeIcon: select("#themeIcon")
   };
   let copyResetTimer;
+  let isReversed = false;
 
   function selectedType() {
     return select('input[name="type"]:checked').value;
@@ -19,7 +21,7 @@
 
   function currentOptions() {
     return {
-      type: selectedType(), delimiter: elements.delimiter.value,
+      type: selectedType(), delimiter: elements.delimiter.value, textWrapper: elements.textWrapper.value,
       deduplicate: elements.dedupe.checked, sort: elements.sort.checked
     };
   }
@@ -35,21 +37,33 @@
       const typeControl = select(`input[name="type"][value="${saved.type}"]`);
       if (typeControl) typeControl.checked = true;
       if (typeof saved.delimiter === "string") elements.delimiter.value = saved.delimiter;
+      if (typeof saved.textWrapper === "string") elements.textWrapper.value = saved.textWrapper;
       elements.dedupe.checked = Boolean(saved.deduplicate);
       elements.sort.checked = Boolean(saved.sort);
     } catch { /* Invalid or unavailable storage falls back to defaults. */ }
   }
 
   function update() {
-    const transformed = window.DataListFormatter.transform(elements.input.value, currentOptions());
-    elements.output.value = transformed.result;
-    elements.count.textContent = `${transformed.count} ${transformed.count === 1 ? "value" : "values"}`;
-    elements.copy.disabled = !transformed.result;
-    elements.status.classList.toggle("error", transformed.invalidValues.length > 0);
-    elements.status.textContent = transformed.invalidValues.length
-      ? `${transformed.invalidValues.length} invalid integer ${transformed.invalidValues.length === 1 ? "line" : "lines"}. Use whole numbers only.`
+    const output = isReversed
+      ? window.DataListFormatter.reverse(elements.input.value, currentOptions())
+      : window.DataListFormatter.transform(elements.input.value, currentOptions());
+    elements.output.value = isReversed ? output.input : output.result;
+    elements.count.textContent = `${output.count} ${output.count === 1 ? "value" : "values"}`;
+    elements.copy.disabled = !elements.output.value;
+    elements.status.classList.toggle("error", !isReversed && output.invalidValues.length > 0);
+    elements.status.textContent = !isReversed && output.invalidValues.length
+      ? `${output.invalidValues.length} invalid integer ${output.invalidValues.length === 1 ? "line" : "lines"}. Use whole numbers only.`
       : "";
     savePreferences();
+  }
+
+  function paintDirection() {
+    elements.inputLabel.textContent = isReversed ? "Paste formatted list" : "Paste values";
+    elements.outputLabel.textContent = isReversed ? "Parsed values" : "Result";
+    elements.input.placeholder = isReversed ? "'ORDD-833103', 'ORDD-867097'" : "ORDD-833103\nORDD-867097\nORDD-893481";
+    elements.output.placeholder = isReversed ? "One value per line will appear here" : "Your formatted list will appear here";
+    elements.reverse.setAttribute("aria-label", isReversed ? "Use normal conversion direction" : "Reverse conversion direction");
+    elements.reverse.title = isReversed ? "Use normal conversion direction" : "Reverse conversion direction";
   }
 
   function paintTheme() {
@@ -93,10 +107,22 @@
 
   loadTheme();
   loadPreferences();
+  paintDirection();
   update();
-  [elements.input, elements.delimiter].forEach((element) => element.addEventListener("input", update));
+  [elements.input, elements.delimiter, elements.textWrapper].forEach((element) => element.addEventListener("input", update));
   [elements.dedupe, elements.sort, ...selectAll('input[name="type"]')].forEach((element) => element.addEventListener("change", update));
   elements.copy.addEventListener("click", copyResult);
+  elements.reverse.addEventListener("click", () => {
+    elements.reverse.classList.remove("is-spinning");
+    void elements.reverse.offsetWidth;
+    elements.reverse.classList.add("is-spinning");
+    if (elements.output.value) elements.input.value = elements.output.value;
+    isReversed = !isReversed;
+    paintDirection();
+    update();
+    elements.input.focus();
+  });
+  elements.reverse.addEventListener("animationend", () => elements.reverse.classList.remove("is-spinning"));
   elements.clear.addEventListener("click", () => { elements.input.value = ""; update(); elements.input.focus(); });
   elements.theme.addEventListener("click", toggleTheme);
   document.addEventListener("keydown", (event) => {

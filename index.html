@@ -23,7 +23,7 @@
       </header>
 
       <section class="app" aria-label="Data list formatter">
-        <div class="section">
+        <div class="section input-section">
           <div class="row">
             <label for="input">Paste values</label>
             <span class="hint">One value per line</span>
@@ -32,6 +32,7 @@
         </div>
 
         <div class="controls">
+          <button id="reverse" class="reverse" type="button" aria-label="Reverse conversion direction" title="Reverse conversion direction"><img class="reverse-icon" src="assets/Reload.svg" alt=""></button>
           <fieldset>
             <legend class="field-label">Data type</legend>
             <div class="seg">
@@ -45,13 +46,18 @@
             <label for="delimiter">Delimiter</label>
             <input id="delimiter" type="text" value="," maxlength="12">
           </div>
+          <div>
+            <label for="text-wrapper">Text wrapper</label>
+            <input id="text-wrapper" type="text" value="'" maxlength="12" aria-describedby="text-wrapper-hint">
+            <span id="text-wrapper-hint" class="sr-only">Character or text placed around each text value</span>
+          </div>
           <div class="checks">
             <label class="check"><input id="dedupe" type="checkbox"> Remove duplicates</label>
             <label class="check"><input id="sort" type="checkbox"> Sort values</label>
           </div>
         </div>
 
-        <div class="section">
+        <div class="section result-section">
           <div class="result-head">
             <label for="output">Result</label>
             <span id="count" class="count" aria-live="polite">0 values</span>
