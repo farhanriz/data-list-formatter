@@ -25,7 +25,7 @@ test("reverses values with a custom text wrapper", () => {
 
 test("removes blanks and duplicates", () => {
   const output = transform("a\n\na\nb", { type: "text", delimiter: "|", deduplicate: true });
-  assert.deepEqual(output, { result: "'a'| 'b'", count: 2, invalidValues: [] });
+  assert.deepEqual(output, { result: "'a'| 'b'", count: 2, invalidValues: [], invalidLines: [] });
 });
 
 test("sorts integers without losing precision", () => {
@@ -54,4 +54,16 @@ test("reverse sorts integers numerically", () => {
   const { reverse } = require("../assets/js/formatter.js");
   const output = reverse("10, -3, 2", { type: "integer", delimiter: ",", sort: true });
   assert.deepEqual(output, { input: "-3\n2\n10", count: 3 });
+});
+
+test("reports the line number of each invalid integer", () => {
+  const output = transform("12\n\n12a\n3\n1.5", { type: "integer", delimiter: "," });
+  assert.deepEqual(output.invalidLines, [{ line: 3, value: "12a" }, { line: 5, value: "1.5" }]);
+});
+
+test("can omit the space after the delimiter", () => {
+  const { reverse } = require("../assets/js/formatter.js");
+  const options = { type: "text", delimiter: ",", delimiterSpace: false };
+  assert.equal(transform("a\nb", options).result, "'a','b'");
+  assert.deepEqual(reverse("'a','b'", options), { input: "a\nb", count: 2 });
 });

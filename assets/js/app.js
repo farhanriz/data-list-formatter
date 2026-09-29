@@ -7,9 +7,9 @@
   const selectAll = (selector) => [...document.querySelectorAll(selector)];
   const elements = {
     input: select("#input"), output: select("#output"), delimiter: select("#delimiter"), textWrapper: select("#text-wrapper"),
-    dedupe: select("#dedupe"), sort: select("#sort"), count: select("#count"),
+    delimiterSpace: select("#delimiter-space"), dedupe: select("#dedupe"), sort: select("#sort"), count: select("#count"),
     status: select("#status"), copy: select("#copy"), reverse: select("#reverse"), clear: select("#clear"),
-    inputLabel: select('label[for="input"]'), outputLabel: select('label[for="output"]'),
+    inputLabel: select('label[for="input"]'), outputLabel: select('label[for="output"]'), inputHint: select("#inputHint"),
     theme: select("#theme"), copyKey: select("#copyKey")
   };
   let copyResetTimer;
@@ -22,7 +22,7 @@
   function currentOptions() {
     return {
       type: selectedType(), delimiter: elements.delimiter.value, textWrapper: elements.textWrapper.value,
-      deduplicate: elements.dedupe.checked, sort: elements.sort.checked
+      delimiterSpace: elements.delimiterSpace.checked, deduplicate: elements.dedupe.checked, sort: elements.sort.checked
     };
   }
 
@@ -38,23 +38,34 @@
       if (typeControl) typeControl.checked = true;
       if (typeof saved.delimiter === "string") elements.delimiter.value = saved.delimiter;
       if (typeof saved.textWrapper === "string") elements.textWrapper.value = saved.textWrapper;
+      if (typeof saved.delimiterSpace === "boolean") elements.delimiterSpace.checked = saved.delimiterSpace;
       elements.dedupe.checked = Boolean(saved.deduplicate);
       elements.sort.checked = Boolean(saved.sort);
     } catch { /* Invalid or unavailable storage falls back to defaults. */ }
   }
 
+  function shorten(value) {
+    return value.length > 16 ? `${value.slice(0, 15)}…` : value;
+  }
+
+  function describeInvalidLines(invalidLines) {
+    const shown = invalidLines.slice(0, 3).map((entry) => `Line ${entry.line}: ${shorten(entry.value)}`);
+    const more = invalidLines.length > shown.length ? ` +${invalidLines.length - shown.length} more` : "";
+    return `Not a whole number · ${shown.join(" · ")}${more}`;
+  }
+
   function update() {
     elements.textWrapper.disabled = selectedType() === "integer";
+    elements.delimiterSpace.disabled = !elements.delimiter.value || /\s$/.test(elements.delimiter.value);
     const output = isReversed
       ? window.DataListFormatter.reverse(elements.input.value, currentOptions())
       : window.DataListFormatter.transform(elements.input.value, currentOptions());
     elements.output.value = isReversed ? output.input : output.result;
     elements.count.textContent = `${output.count} ${output.count === 1 ? "value" : "values"}`;
     elements.copy.disabled = !elements.output.value;
-    elements.status.classList.toggle("error", !isReversed && output.invalidValues.length > 0);
-    elements.status.textContent = !isReversed && output.invalidValues.length
-      ? `${output.invalidValues.length} invalid integer ${output.invalidValues.length === 1 ? "line" : "lines"}. Use whole numbers only.`
-      : "";
+    const invalidLines = isReversed ? [] : output.invalidLines;
+    elements.status.classList.toggle("error", invalidLines.length > 0);
+    elements.status.textContent = invalidLines.length ? describeInvalidLines(invalidLines) : "";
     savePreferences();
   }
 
@@ -63,8 +74,8 @@
     elements.outputLabel.textContent = isReversed ? "Parsed values" : "Result";
     elements.input.placeholder = isReversed ? "'ORDD-833103', 'ORDD-867097'" : "ORDD-833103\nORDD-867097\nORDD-893481";
     elements.output.placeholder = isReversed ? "One value per line will appear here" : "Your formatted list will appear here";
-    elements.reverse.setAttribute("aria-label", isReversed ? "Use normal conversion direction" : "Reverse conversion direction");
-    elements.reverse.title = isReversed ? "Use normal conversion direction" : "Reverse conversion direction";
+    elements.inputHint.textContent = isReversed ? "Formatted list" : "One value per line";
+    elements.reverse.setAttribute("aria-pressed", String(isReversed));
   }
 
   function paintTheme() {
@@ -115,7 +126,7 @@
   paintDirection();
   update();
   [elements.input, elements.delimiter, elements.textWrapper].forEach((element) => element.addEventListener("input", update));
-  [elements.dedupe, elements.sort, ...selectAll('input[name="type"]')].forEach((element) => element.addEventListener("change", update));
+  [elements.delimiterSpace, elements.dedupe, elements.sort, ...selectAll('input[name="type"]')].forEach((element) => element.addEventListener("change", update));
   elements.copy.addEventListener("click", copyResult);
   elements.reverse.addEventListener("click", () => {
     elements.reverse.classList.remove("is-spinning");

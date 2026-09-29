@@ -30,13 +30,19 @@
     return ordered;
   }
 
-  function transform(input, options = {}) {
-    let values = String(input).split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
-    const type = options.type === "integer" ? "integer" : "text";
-    const invalidValues = type === "integer" ? values.filter((value) => !INTEGER_PATTERN.test(value)) : [];
+  function delimiterSpacing(delimiter, options) {
+    return options.delimiterSpace !== false && delimiter && !/\s$/.test(delimiter) ? " " : "";
+  }
 
-    if (invalidValues.length > 0) {
-      return { result: "", count: values.length, invalidValues };
+  function transform(input, options = {}) {
+    const lines = String(input).split(/\r?\n/).map((value, index) => ({ line: index + 1, value: value.trim() }))
+      .filter((entry) => entry.value);
+    let values = lines.map((entry) => entry.value);
+    const type = options.type === "integer" ? "integer" : "text";
+    const invalidLines = type === "integer" ? lines.filter((entry) => !INTEGER_PATTERN.test(entry.value)) : [];
+
+    if (invalidLines.length > 0) {
+      return { result: "", count: values.length, invalidValues: invalidLines.map((entry) => entry.value), invalidLines };
     }
 
     values = orderValues(values, type, options);
@@ -46,12 +52,12 @@
       ? values.map((value) => `${textWrapper}${value.replaceAll(textWrapper, textWrapper + textWrapper)}${textWrapper}`)
       : values;
     const delimiter = typeof options.delimiter === "string" ? options.delimiter : ",";
-    const spacing = delimiter && !/\s$/.test(delimiter) ? " " : "";
 
     return {
-      result: formattedValues.join(delimiter + spacing),
+      result: formattedValues.join(delimiter + delimiterSpacing(delimiter, options)),
       count: values.length,
-      invalidValues: []
+      invalidValues: [],
+      invalidLines: []
     };
   }
 
@@ -60,7 +66,7 @@
     if (!source) return { input: "", count: 0 };
 
     const delimiter = typeof options.delimiter === "string" ? options.delimiter : ",";
-    const separator = delimiter + (delimiter && !/\s$/.test(delimiter) ? " " : "");
+    const separator = delimiter + delimiterSpacing(delimiter, options);
     const type = options.type === "integer" ? "integer" : "text";
     const textWrapper = typeof options.textWrapper === "string" ? options.textWrapper : "'";
     let values;
