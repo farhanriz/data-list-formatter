@@ -10,7 +10,7 @@
     dedupe: select("#dedupe"), sort: select("#sort"), count: select("#count"),
     status: select("#status"), copy: select("#copy"), reverse: select("#reverse"), clear: select("#clear"),
     inputLabel: select('label[for="input"]'), outputLabel: select('label[for="output"]'),
-    theme: select("#theme"), themeIcon: select("#themeIcon")
+    theme: select("#theme"), copyKey: select("#copyKey")
   };
   let copyResetTimer;
   let isReversed = false;
@@ -68,7 +68,6 @@
 
   function paintTheme() {
     const isDark = document.documentElement.dataset.theme === "dark";
-    elements.themeIcon.textContent = isDark ? "☀" : "☾";
     elements.theme.setAttribute("aria-checked", String(isDark));
     elements.theme.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
   }
@@ -105,7 +104,13 @@
     copyResetTimer = setTimeout(() => { elements.copy.textContent = "Copy result"; }, 1200);
   }
 
+  function paintShortcut() {
+    const platform = navigator.userAgentData?.platform || navigator.platform || "";
+    if (!/mac|iphone|ipad/i.test(platform)) elements.copyKey.textContent = "Ctrl";
+  }
+
   loadTheme();
+  paintShortcut();
   loadPreferences();
   paintDirection();
   update();
