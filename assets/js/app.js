@@ -44,6 +44,7 @@
   }
 
   function update() {
+    elements.textWrapper.disabled = selectedType() === "integer";
     const output = isReversed
       ? window.DataListFormatter.reverse(elements.input.value, currentOptions())
       : window.DataListFormatter.transform(elements.input.value, currentOptions());
@@ -69,7 +70,6 @@
   function paintTheme() {
     const isDark = document.documentElement.dataset.theme === "dark";
     elements.theme.setAttribute("aria-checked", String(isDark));
-    elements.theme.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
   }
 
   function loadTheme() {

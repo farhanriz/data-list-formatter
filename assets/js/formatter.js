@@ -17,6 +17,19 @@
     return normalizedLeft.localeCompare(normalizedRight) * leftSign;
   }
 
+  function compareText(left, right) {
+    return left.localeCompare(right, undefined, { numeric: true, sensitivity: "base" });
+  }
+
+  function orderValues(values, type, options) {
+    let ordered = options.deduplicate ? [...new Set(values)] : [...values];
+    if (options.sort) {
+      const numeric = type === "integer" && ordered.every((value) => INTEGER_PATTERN.test(value));
+      ordered.sort(numeric ? compareIntegers : compareText);
+    }
+    return ordered;
+  }
+
   function transform(input, options = {}) {
     let values = String(input).split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
     const type = options.type === "integer" ? "integer" : "text";
@@ -26,12 +39,7 @@
       return { result: "", count: values.length, invalidValues };
     }
 
-    if (options.deduplicate) values = [...new Set(values)];
-    if (options.sort) {
-      values.sort(type === "integer"
-        ? compareIntegers
-        : (left, right) => left.localeCompare(right, undefined, { numeric: true, sensitivity: "base" }));
-    }
+    values = orderValues(values, type, options);
 
     const textWrapper = typeof options.textWrapper === "string" ? options.textWrapper : "'";
     const formattedValues = type === "text"
@@ -98,6 +106,7 @@
         position += separator.length;
       }
     }
+    values = orderValues(values, type, options);
     return { input: values.join("\n"), count: values.length };
   }
 

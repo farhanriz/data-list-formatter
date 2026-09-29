@@ -33,9 +33,8 @@ button { cursor: pointer; }
 .footer-inner { width: min(var(--page-max), 100% - 2 * clamp(var(--space-sm), 4vw, var(--space-lg))); margin-inline: auto; }
 .topbar-inner { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: var(--space-sm); }
 
-.wordmark { color: var(--color-ink); font: 600 var(--text-md) / 1 var(--font-mono); letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
+.wordmark { margin: 0; color: var(--color-ink); font: 600 var(--text-md) / 1 var(--font-mono); letter-spacing: -0.02em; white-space: nowrap; }
 .wordmark-comma { color: var(--color-accent-text); }
-.wordmark:focus-visible { border-radius: 2px; }
 
 .topbar-end { display: flex; align-items: center; gap: var(--space-sm); }
 .topbar-meta { color: var(--color-muted); font: 500 var(--text-2xs) / 1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
@@ -143,6 +142,9 @@ h1 {
 }
 .field-short input:hover { border-color: var(--color-muted); }
 .field-short input:focus-visible { border-color: var(--color-focus); outline-offset: 0; }
+.field-short input:disabled { border-style: dashed; background: transparent; color: var(--color-muted); cursor: not-allowed; }
+.field-short input:disabled:hover { border-color: var(--color-rule-strong); }
+.field-short:has(input:disabled) .field-label { opacity: 0.6; }
 
 .checks { display: flex; min-height: var(--control-h); align-items: center; gap: var(--space-2xs) var(--space-md); flex-wrap: wrap; margin-left: auto; }
 .check { display: inline-flex; align-items: center; gap: var(--space-2xs); color: var(--color-ink-2); font-size: var(--text-sm); white-space: nowrap; cursor: pointer; }
@@ -170,6 +172,7 @@ h1 {
   display: block;
   width: 100%;
   min-height: 20rem;
+  min-height: clamp(10rem, 100svh - 30rem, 20rem); /* keeps the action bar above the fold on short screens */
   flex: 1;
   margin: 0;
   padding: var(--space-sm) var(--space-md);
@@ -182,12 +185,12 @@ h1 {
 .pane textarea::placeholder { color: var(--color-muted); opacity: 1; }
 .pane textarea:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-focus); }
 
-.pane-result { border-left: var(--rule-hair) solid var(--color-rule-strong); background: var(--color-code); color: var(--color-code-ink); }
-.pane-result .pane-head { border-bottom-color: var(--color-code-rule); }
-.pane-result .pane-label { color: var(--color-code-ink); }
-.pane-result .pane-meta { color: var(--color-code-accent); }
-.pane-result textarea { color: var(--color-code-ink); }
-.pane-result textarea::placeholder { color: var(--color-code-muted); }
+.pane-result { border-left: var(--rule-hair) solid var(--color-rule-strong); background: var(--color-result); color: var(--color-result-ink); }
+.pane-result .pane-head { border-bottom-color: var(--color-result-rule); }
+.pane-result .pane-label { color: var(--color-result-ink); }
+.pane-result .pane-meta { color: var(--color-result-accent); }
+.pane-result textarea { color: var(--color-result-ink); }
+.pane-result textarea::placeholder { color: var(--color-result-muted); }
 
 .reverse {
   position: relative;

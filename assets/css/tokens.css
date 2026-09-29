@@ -18,12 +18,11 @@
   --color-focus:        oklch(56% 0.21 260);
   --color-danger:       oklch(52% 0.19 27);
 
-  --color-code:         oklch(97% 0.014 258);
-  --color-code-2:       oklch(94.5% 0.022 258);
-  --color-code-ink:     oklch(20% 0.016 258);
-  --color-code-muted:   oklch(52% 0.03 258);
-  --color-code-rule:    oklch(90% 0.022 258);
-  --color-code-accent:  oklch(48% 0.2 260);
+  --color-result:        oklch(97% 0.014 258);
+  --color-result-ink:    oklch(20% 0.016 258);
+  --color-result-muted:  oklch(52% 0.03 258);
+  --color-result-rule:   oklch(90% 0.022 258);
+  --color-result-accent: oklch(48% 0.2 260);
 
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-body:    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -77,10 +76,9 @@
   --color-focus:        oklch(70% 0.17 258);
   --color-danger:       oklch(72% 0.16 25);
 
-  --color-code:         oklch(11.5% 0.004 260);
-  --color-code-2:       oklch(19% 0.008 260);
-  --color-code-ink:     oklch(94% 0.006 255);
-  --color-code-muted:   oklch(64% 0.012 257);
-  --color-code-rule:    oklch(26% 0.01 260);
-  --color-code-accent:  oklch(76% 0.13 258);
+  --color-result:        oklch(11.5% 0.004 260);
+  --color-result-ink:    oklch(94% 0.006 255);
+  --color-result-muted:  oklch(64% 0.012 257);
+  --color-result-rule:   oklch(26% 0.01 260);
+  --color-result-accent: oklch(76% 0.13 258);
 }

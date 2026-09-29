@@ -43,3 +43,15 @@ test("supports CRLF input and a delimiter that already has spacing", () => {
   const output = transform("one\r\ntwo", { type: "text", delimiter: "; " });
   assert.equal(output.result, "'one'; 'two'");
 });
+
+test("reverse removes duplicates and sorts when requested", () => {
+  const { reverse } = require("../assets/js/formatter.js");
+  const output = reverse("'b', 'a', 'b', 'a10', 'a2'", { type: "text", delimiter: ",", deduplicate: true, sort: true });
+  assert.deepEqual(output, { input: "a\na2\na10\nb", count: 4 });
+});
+
+test("reverse sorts integers numerically", () => {
+  const { reverse } = require("../assets/js/formatter.js");
+  const output = reverse("10, -3, 2", { type: "integer", delimiter: ",", sort: true });
+  assert.deepEqual(output, { input: "-3\n2\n10", count: 3 });
+});
